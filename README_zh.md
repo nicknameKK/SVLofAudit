@@ -36,17 +36,7 @@
 
 ## 工作原理
 
-```mermaid
-flowchart LR
-    A["候选 SV–基因重叠<br/>(SnpEff / bedtools)"] --> B["1. 共线区段锚定<br/>minimap2 (--no-hash-name)"]
-    B --> C["2. 局部蛋白投影<br/>miniprot (-p 0.30 --outs 0.30)"]
-    C --> D["3. 序列与剪接核验<br/>等位 · ORF · 内含子 · 拷贝 · 可选 RNA"]
-    D --> E1["🔴 CONFIRMED_LOF"]
-    D --> E2["🟢 FALSE_LOF_INTACT"]
-    D --> E3["🔵 LOCAL_COPY_COMPENSATED"]
-    D --> E4["🟡 AMBIGUOUS_PARALOG_OR_GAP"]
-    D --> E5["⚪ UNRESOLVED"]
-```
+[![SVLofAudit 工作原理：共线区段锚定、局部蛋白投影、序列与剪接核验，最后给出五类判定之一](docs/assets/workflow-zh.svg)](docs/assets/workflow-zh.svg)
 
 每个唯一的 `(sv_id, ref_gene_id, query_assembly)` 都会获得**一个主判定**、配套的逐位点证据表，以及可直接双击浏览的离线网页 `REVIEW.html`：
 

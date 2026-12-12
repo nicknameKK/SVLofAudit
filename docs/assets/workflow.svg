@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 406" width="860" height="406" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">How SVLofAudit checks a candidate SV and gene</title>
+  <desc id="desc">Syntenic anchoring and protein projection precede sequence and splice verification. Each event receives one of five classifications.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152b42; }
+    .heading { font-size: 18px; font-weight: 700; }
+    .detail { font-size: 15.5px; fill: #40566b; }
+    .tool, .label { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    .tool { font-size: 15.5px; fill: #155c5c; }
+    .label { font-size: 16.5px; font-weight: 700; }
+    .num { font-size: 17px; font-weight: 700; fill: white; text-anchor: middle; }
+  </style>
+  <rect x="1" y="1" width="858" height="404" rx="16" fill="#f9fbfd" stroke="#d5e0ea"/>
+  <rect x="20" y="19" width="386" height="66" rx="10" fill="#14324b"/>
+  <g transform="translate(36 52)">
+    <path d="M0 0H40" stroke="#a0edda" stroke-width="2.5"/>
+    <g fill="#64d8b9">
+      <rect x="2" y="-6" width="9" height="12" rx="2"/>
+      <rect x="29" y="-6" width="9" height="12" rx="2"/>
+    </g>
+    <path d="M20 -10L26 0L20 10L14 0Z" fill="#ffbe56"/>
+  </g>
+  <text x="91" y="46" class="heading" style="fill:white">Candidate SV and gene</text>
+  <text x="91" y="69" class="detail" style="fill:#cbdfef">SnpEff or bedtools</text>
+  <path d="M56 85V343" stroke="#6bacaa" stroke-width="2"/>
+  <g transform="translate(20 107)">
+    <rect width="386" height="66" rx="10" fill="#ffffff" stroke="#cbdbe5"/>
+    <circle cx="36" cy="33" r="16" fill="#0d766f"/>
+    <text x="36" y="39" class="num">1</text>
+    <text x="71" y="28" class="heading">Syntenic anchoring</text>
+    <text x="71" y="51" class="tool">minimap2 --no-hash-name</text>
+  </g>
+  <g transform="translate(20 197)">
+    <rect width="386" height="66" rx="10" fill="#ffffff" stroke="#cbdbe5"/>
+    <circle cx="36" cy="33" r="16" fill="#0d766f"/>
+    <text x="36" y="39" class="num">2</text>
+    <text x="71" y="28" class="heading">Protein projection</text>
+    <text x="71" y="51" class="tool">miniprot -p 0.30 --outs 0.30</text>
+  </g>
+  <g transform="translate(20 287)">
+    <rect width="386" height="100" rx="10" fill="#ffffff" stroke="#cbdbe5"/>
+    <circle cx="36" cy="33" r="16" fill="#0d766f"/>
+    <text x="36" y="39" class="num">3</text>
+    <text x="71" y="30" class="heading">Sequence and splice checks</text>
+    <text x="71" y="56" class="detail">Allele, ORF, introns and copy number</text>
+    <text x="71" y="79" class="detail">Optional RNA evidence</text>
+  </g>
+  <path d="M50 97H62L56 104Z M50 187H62L56 194Z M50 277H62L56 284Z" fill="#38827e"/>
+  <text x="478" y="40" class="heading">One classification per event</text>
+  <path d="M406 337H442 M442 84V356" fill="none" stroke="#718da3" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="442" cy="337" r="4" fill="#365f7e"/>
+  <g transform="translate(478 54)">
+    <path d="M-36 30H-9" stroke="#718da3" stroke-width="2"/>
+    <path d="M-13 25L-4 30L-13 35Z" fill="#52738c"/>
+    <rect width="362" height="60" rx="9" fill="#fff1f4"/>
+    <rect x="0" y="9" width="5" height="42" rx="2.5" fill="#c93655"/>
+    <text x="19" y="25" class="label">CONFIRMED_LOF</text>
+    <text x="19" y="47" class="detail">Focal coding model disrupted</text>
+  </g>
+  <g transform="translate(478 122)">
+    <path d="M-36 30H-9" stroke="#718da3" stroke-width="2"/>
+    <path d="M-13 25L-4 30L-13 35Z" fill="#52738c"/>
+    <rect width="362" height="60" rx="9" fill="#e7f9f3"/>
+    <rect x="0" y="9" width="5" height="42" rx="2.5" fill="#09856c"/>
+    <text x="19" y="25" class="label">FALSE_LOF_INTACT</text>
+    <text x="19" y="47" class="detail">Focal coding model intact</text>
+  </g>
+  <g transform="translate(478 190)">
+    <path d="M-36 30H-9" stroke="#718da3" stroke-width="2"/>
+    <path d="M-13 25L-4 30L-13 35Z" fill="#52738c"/>
+    <rect width="362" height="60" rx="9" fill="#edf4ff"/>
+    <rect x="0" y="9" width="5" height="42" rx="2.5" fill="#3269c5"/>
+    <text x="19" y="25" class="label">LOCAL_COPY_COMPENSATED</text>
+    <text x="19" y="47" class="detail">An intact local copy remains</text>
+  </g>
+  <g transform="translate(478 258)">
+    <path d="M-36 30H-9" stroke="#718da3" stroke-width="2"/>
+    <path d="M-13 25L-4 30L-13 35Z" fill="#52738c"/>
+    <rect width="362" height="60" rx="9" fill="#fff7e3"/>
+    <rect x="0" y="9" width="5" height="42" rx="2.5" fill="#b2760d"/>
+    <text x="19" y="25" class="label">AMBIGUOUS_PARALOG_OR_GAP</text>
+    <text x="19" y="47" class="detail">Competing copies or a gap</text>
+  </g>
+  <g transform="translate(478 326)">
+    <path d="M-36 30H-9" stroke="#718da3" stroke-width="2"/>
+    <path d="M-13 25L-4 30L-13 35Z" fill="#52738c"/>
+    <rect width="362" height="60" rx="9" fill="#eff3f7"/>
+    <rect x="0" y="9" width="5" height="42" rx="2.5" fill="#65758c"/>
+    <text x="19" y="25" class="label">UNRESOLVED</text>
+    <text x="19" y="47" class="detail">Insufficient or conflicting evidence</text>
+  </g>
+</svg>

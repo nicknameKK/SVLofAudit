@@ -36,17 +36,7 @@ In plant and other repeat-rich eukaryotic pangenomes, routine annotation workflo
 
 ## How It Works
 
-```mermaid
-flowchart LR
-    A["Candidate SV–Gene Hit<br/>(SnpEff / bedtools)"] --> B["1. Syntenic Anchoring<br/>minimap2 (--no-hash-name)"]
-    B --> C["2. Protein Projection<br/>miniprot (-p 0.30 --outs 0.30)"]
-    C --> D["3. Sequence & Splice Verification<br/>Allele · ORF · Intron · Copy · Optional RNA"]
-    D --> E1["🔴 CONFIRMED_LOF"]
-    D --> E2["🟢 FALSE_LOF_INTACT"]
-    D --> E3["🔵 LOCAL_COPY_COMPENSATED"]
-    D --> E4["🟡 AMBIGUOUS_PARALOG_OR_GAP"]
-    D --> E5["⚪ UNRESOLVED"]
-```
+[![SVLofAudit anchors the locus, projects the protein, and checks sequence and splicing to assign one of five outcomes.](docs/assets/workflow.svg)](docs/assets/workflow.svg)
 
 Each unique `(sv_id, ref_gene_id, query_assembly)` receives **one classification**, detailed per-locus evidence tables, and an offline `REVIEW.html` report:
 

@@ -20,6 +20,8 @@
 !/docs/assets/
 /docs/assets/*
 !/docs/assets/banner.png
+!/docs/assets/workflow.svg
+!/docs/assets/workflow-zh.svg
 !/benchmarks/
 /benchmarks/*
 !/benchmarks/tier1/
