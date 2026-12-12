@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.fa text eol=lf
+*.tsv text eol=lf
+*.tab text eol=lf
+*.gff3 text eol=lf

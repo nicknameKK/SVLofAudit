@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+type: software
+title: SVLofAudit
+message: "If you use SVLofAudit, please cite the version that generated your predictions."
+authors:
+  - family-names: XIA
+    given-names: KAI
+version: "0.1.0"
+license: MIT
+abstract: >-
+  SVLofAudit checks whether a structural variant disrupts a reference
+  coding model at the corresponding syntenic locus in a query assembly.
+  It records DNA, protein, splice and local copy evidence and retains
+  ambiguous and unresolved events.
+keywords:
+  - structural variants
+  - predicted loss of function
+  - plant genomics
+  - pangenomes
+  - synteny
+  - RNA splicing

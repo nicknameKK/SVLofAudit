@@ -1,0 +1,8 @@
+sv_id	ref_gene_id	query_assembly	expected_label	expected_mechanism	expected_splice_flag	expected_reason_code
+SV_S01	Gene_S01	SimQuery	CONFIRMED_LOF	.	.	UNCOMPENSATED_FRAMESHIFT
+SV_S02	Gene_S02	SimQuery	FALSE_LOF_INTACT	breakpoint_shift_artifact	.	ORF_AND_MECHANISM_VERIFIED
+SV_S03	Gene_S03	SimQuery	FALSE_LOF_INTACT	intronic_or_utr_benign	.	ORF_AND_MECHANISM_VERIFIED
+SV_S04	Gene_S04	SimQuery	AMBIGUOUS_PARALOG_OR_GAP	.	.	LOCUS_N_GAP
+SV_S05	Gene_S05	SimQuery	UNRESOLVED	cryptic_splice_candidate_needs_rna	.	INSUFFICIENT_INDEPENDENT_RNA
+SV_S06	Gene_S06	SimQuery	UNRESOLVED	.	.	TERMINAL_NMD_UNCERTAINTY
+SV_S07	Gene_S07	SimQuery	CONFIRMED_LOF	.	.	INTERNAL_PTC

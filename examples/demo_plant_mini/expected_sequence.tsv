@@ -1,0 +1,6 @@
+sv_id	ref_gene_id	query_assembly	expected_label	expected_mechanism	expected_splice_flag	expected_reason_code
+SV_P01	Gene_P01	SimQuery	UNRESOLVED	.	.	ULTRA_SHORT_INTRON_UNSPLICEABLE_NEEDS_RNA
+SV_P02	Gene_P02	SimQuery	FALSE_LOF_INTACT	inframe_or_compensatory_indel	.	ORF_AND_MECHANISM_VERIFIED
+SV_P03	Gene_P03	SimQuery	CONFIRMED_LOF	.	.	UNCOMPENSATED_FRAMESHIFT
+SV_P04	Gene_P04	SimQuery	UNRESOLVED	cryptic_splice_candidate_needs_rna	.	INSUFFICIENT_INDEPENDENT_RNA
+SV_P05	Gene_P05	SimQuery	CONFIRMED_LOF	.	.	INTERNAL_PTC

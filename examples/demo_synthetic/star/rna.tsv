@@ -1,0 +1,3 @@
+library_id	sample_id	query_assembly	path	molecule_set_id	copy_specific	independent
+LibraryA	SimQuery	SimQuery	LibraryA/SJ.out.tab	LibraryA	1	1
+LibraryB	SimQuery	SimQuery	LibraryB/SJ.out.tab	LibraryB	1	1

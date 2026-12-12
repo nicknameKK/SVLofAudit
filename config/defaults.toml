@@ -1,0 +1,165 @@
+# Phase 3.2. Rates are fractions of the reference protein.
+[release]
+phase1_status = "A7_REGRESSION"
+schema_version = "0.1.0a7"
+
+[phase0]
+version_timeout_s = 20
+max_dirs_per_root = 12000
+max_files_per_root = 2500000
+vcf_probe_bytes = 65536
+candidate_hash_budget_gib = 2
+
+[miniprot]
+p = 0.30
+max_secondary = 10
+outn = 10
+outs = 0.30
+outc = 0.0
+max_intron_bp = 20000
+expected_version = "0.18-r281"
+require_explicit_p = true
+allow_silent_fallback = false
+# Set --miniprot-bin, SVLOFAUDIT_MINIPROT or PATH at runtime.
+
+[execution]
+# Use the active Python environment.
+max_threads = 12
+threads_per_projection = 1
+read_only_inputs = true
+
+[windows]
+anchor_length_bp = 2000
+anchor_steps_bp = [5000, 150, 15000, 30000]
+anchor_search_each_side_bp = 50000
+max_window_bp = 250000
+require_two_unique_ordered_flanks = true
+min_anchor_mapq = 30
+min_anchor_coverage = 0.90
+min_anchor_identity = 0.90
+anchor_inner_offset_bp = 5000
+locus_gap_flank_bp = 2000
+max_locus_gap_bp = 0
+
+[minimap2]
+no_hash_name = true
+preset = "asm10"
+secondary = true
+max_secondary = 20
+competitor_score_ratio = 0.95
+on_truncated_competition = "AMBIGUOUS_PARALOG_OR_GAP"
+
+[protein]
+intact_min_ref_coverage = 0.98
+indel_min_ref_coverage = 0.90
+cryptic_min_ref_coverage = 0.90
+max_inframe_loss_fraction = 0.10
+max_net_change_fraction = 0.10
+indel_min_query_coverage = 0.90
+cryptic_min_query_coverage = 0.90
+intact_min_query_coverage = 0.98
+global_aa_scores = [2, -1, -10, -1]
+cross_max_truncated_coverage = 0.90
+intact_min_identity = 0.95
+identity_denominator = "paired_residues"
+coverage_gray_low = 0.80
+competing_projection_ratio = 0.95
+require_all_critical_exons = true
+require_full_cds_boundaries = true
+low_coverage_alone_confirms_lof = false
+
+[orf]
+translation_table = 1
+require_start_and_stop = true
+max_internal_stop_for_intact = 0
+max_compensatory_distance_cds_nt = 30
+max_breakpoint_shift_bp = 50
+require_allele_equivalence_for_shift = true
+require_nucleotide_reconstruction = true
+transcript_conflict = "UNRESOLVED"
+
+[splice]
+de_novo_intron_splicing = true
+min_de_novo_libraries = 2
+min_de_novo_ref_coverage = 0.90
+min_de_novo_query_coverage = 0.90
+# Conservative review limits, not universal biological minima.
+min_spliceable_intron_bp = 50
+shortened_intron_grayzone_bp = 70
+min_short_intron_libraries = 2
+canonical_pairs = ["GT-AG", "GC-AG", "AT-AC"]
+max_cryptic_offset_nt = 50
+require_independent_rna = true
+min_star_unique_per_library = 3
+min_star_libraries = 2
+min_star_overhang_nt = 12
+min_isoseq_full_length_molecules = 2
+require_exact_stranded_junction = true
+require_in_frame_and_intact_orf = true
+unsupported_candidate = "UNRESOLVED"
+unsupported_tag = "cryptic_splice_candidate_needs_rna"
+supported_flag = "SPLICING_RESCUED_SUPPORTED"
+
+[copy]
+min_distinct_intact_copies = 1
+require_damaged_breakpoint_copy = true
+require_independent_copy_boundaries = true
+require_complete_local_search_for_lof = true
+
+[plant_nmd]
+long_utr_review_nt = [300, 350]
+track_utr_introns = true
+terminal_uncertainty = "UNRESOLVED"
+use_fixed_last_junction_rule = false
+
+[tier1]
+dataset = "SYNTHETIC_BENCHMARK"
+seed = 20261212
+loci_per_class = 10
+min_coding_exons = 4
+te_length_bp = [2000, 8000]
+require_all_eleven_classes = true
+baseline = "python_linear_overlap"
+
+[score]
+require_exact_keyset = true
+require_exact_redline_labels = true
+max_false_rescues = 0
+max_redline_failures = 0
+report_wilson_95 = true
+report_false_compensation = true
+
+[isoforms]
+phase_policy = "strict_unique_clean_orf"
+policy = "representative_then_longest_cds"
+representatives = "representatives.tsv"
+
+[cds_edges]
+enabled = true
+max_gap_bp = 5
+
+[background]
+boundary_bp = 72
+word_bp = 10
+max_flank_mismatch = 0.15
+max_coding_mismatch = 0.08
+allow_inner_clip_with_dna_reanchoring = true
+compensatory_identity = "outside_verified_frame_pair"
+max_intron_delta_bp = 32
+
+[class13]
+seed = 20261214
+dataset = "SYNTHETIC_BENCHMARK"
+loci = 10
+
+[tier1b]
+dataset = "SYNTHETIC_BENCHMARK"
+seed = 20261213
+smoke_seed = 391847
+loci_per_class = 10
+class_ids = ["1","2","3","4","5","6","7","8","9","10","10b","11","12"]
+strand_counts = [65,65]
+min_snp_fraction = 0.01
+max_snp_fraction = 0.02
+large_inframe_expected = "UNRESOLVED"
+large_inframe_min_loss_exclusive = 0.20

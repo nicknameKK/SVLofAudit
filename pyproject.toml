@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "svlofaudit"
+dynamic = ["version"]
+description = "Read-only audits of structural variant effects on focal coding models in genome assemblies"
+readme = "README.md"
+license = {file = "LICENSE"}
+authors = [{name = "KAI XIA"}]
+requires-python = ">=3.8"
+dependencies = [
+  "pysam>=0.22",
+  "biopython>=1.81",
+  "tomli>=2.0; python_version < '3.11'",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.scripts]
+svlofaudit = "svlofaudit.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "svlofaudit.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["svlofaudit*"]
+
+[tool.setuptools.package-data]
+svlofaudit = ["defaults.toml"]

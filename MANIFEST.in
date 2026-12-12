@@ -1,0 +1,9 @@
+include README.md README_zh.md LICENSE CHANGELOG.md CITATION.cff
+include docs/assets/banner.png
+include config/defaults.toml benchmarks/tier1/baseline_linear.py
+recursive-include tests test_*.py
+recursive-include examples *.py *.md *.tsv *.fa *.gff3 *.tab
+global-exclude *.py[cod] .DS_Store
+prune runs
+prune data
+prune archive

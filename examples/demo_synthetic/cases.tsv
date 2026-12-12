@@ -1,0 +1,8 @@
+sv_id	ref_gene_id	query_assembly	dataset	case	svtype	delta_nt	strand	selected_transcript	selection_policy	n_isoforms	background_change	junction_start0	junction_end0
+SV_S01	Gene_S01	SimQuery	SYNTHETIC_BENCHMARK	frameshift	DEL	-52	+	Gene_S01.1	LONGEST_CDS	1	.	.	.
+SV_S02	Gene_S02	SimQuery	SYNTHETIC_BENCHMARK	microhomology	DEL	-60	+	Gene_S02.1	LONGEST_CDS	1	.	.	.
+SV_S03	Gene_S03	SimQuery	SYNTHETIC_BENCHMARK	intronic_TE	INS	3416	+	Gene_S03.1	LONGEST_CDS	1	.	.	.
+SV_S04	Gene_S04	SimQuery	SYNTHETIC_BENCHMARK	core_gap	INS	64	+	Gene_S04.1	LONGEST_CDS	1	.	.	.
+SV_S05	Gene_S05	SimQuery	SYNTHETIC_BENCHMARK	candidate	DEL	-60	+	Gene_S05.1	LONGEST_CDS	1	.	.	.
+SV_S06	Gene_S06	SimQuery	SYNTHETIC_BENCHMARK	terminal_gain	INS	78	+	Gene_S06.1	LONGEST_CDS	1	.	10437	10515
+SV_S07	Gene_S07	SimQuery	SYNTHETIC_BENCHMARK	internal_gain	INS	90	+	Gene_S07.1	LONGEST_CDS	1	.	8987	9077

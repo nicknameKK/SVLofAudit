@@ -1,0 +1,6 @@
+sv_id	ref_gene_id	query_assembly	dataset	case	svtype	delta_nt	strand	selected_transcript	selection_policy	n_isoforms	background_change	junction_start0	junction_end0
+SV_P01	Gene_P01	SimQuery	SYNTHETIC_BENCHMARK	collapsed_intron	DEL	-2141	-	Gene_P01.1	LONGEST_CDS	1	2150>9	.	.
+SV_P02	Gene_P02	SimQuery	SYNTHETIC_BENCHMARK	edge_inframe	DEL	-51	-	Gene_P02.1	LONGEST_CDS	2	-2:+1,+1:-2,+19:-2	.	.
+SV_P03	Gene_P03	SimQuery	SYNTHETIC_BENCHMARK	edge_frameshift	DEL	-52	+	Gene_P03.1	USER_REPRESENTATIVE	2	-2:+1,+1:-2,+19:-2	.	.
+SV_P04	Gene_P04	SimQuery	SYNTHETIC_BENCHMARK	cryptic	DEL	-60	+	Gene_P04.1	LONGEST_CDS	1	.	9106	9651
+SV_P05	Gene_P05	SimQuery	SYNTHETIC_BENCHMARK	internal_gain	INS	78	-	Gene_P05.1	LONGEST_CDS	1	.	9653	9731
