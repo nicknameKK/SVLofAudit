@@ -2,6 +2,15 @@
 
 Versions are listed from newest to oldest. Benchmark counts below identify the version that generated the calls.
 
+## Unreleased
+
+### 2026-12-18
+
+- Reuse the reverse complement of each reference contig within a run. Each event still gets its own oriented window, alleles and transcript coordinates.
+- Assemble FASTA records one at a time and release the query assembly after extracting windows. Missing contig names and sequence before the first header now produce an input error with the file and line number.
+
+All 133 unit tests passed on Linux. Both bundled demos passed in sequence-only and RNA modes. The plant mini demo produced the same `REVIEW.tsv` as the previous implementation.
+
 ## 0.1.0
 
 - Packaged the CLI for installation outside the development cluster. Added `svlofaudit doctor`, bundled default settings, explicit aligner paths and two runnable examples.

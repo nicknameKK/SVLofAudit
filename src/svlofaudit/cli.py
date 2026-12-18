@@ -25,6 +25,7 @@ def pipeline(args):
     io.write(out/"evidence"/"candidates.tsv",
              [{k:v for k,v in r.items() if k != "exons"} for r in loci+rejected])
     windows, calls = extract_windows.run(loci, refs, queries, inputs/"query.fa", cfg, out, args.threads) if loci else ({},[])
+    del queries  # Windows already contain their sequence and gap context.
     params["commands"].extend(calls)
     provenance.record(out, params, "WINDOWS")
     print(f"Windows {sum(w['status']=='OK' for w in windows.values())}/{len(loci)}")
@@ -33,16 +34,16 @@ def pipeline(args):
                   if k not in ("seq","gap_left_seq","gap_right_seq")}} for r in loci])
         return
     oriented, normalized, proteins = [], {}, {}
-    cache = {}
+    reverse_cache = {}
     for row in loci:
         event = row["event"]
         chrom = row["ref_contig"]
-        cache_key = (chrom, row["ref_strand"])
-        model, dna, view = io.orient(row, refs[chrom], windows[event])
+        model, dna, view = io.orient(row, refs[chrom], windows[event], reverse_cache=reverse_cache)
         oriented.append(model)
-        normalized[event] = cache.setdefault(cache_key, dna)
+        normalized[event] = dna
         windows[event] = view
         proteins[event] = orf.reference(dna, model["exons"])
+    del refs, reverse_cache  # Keep only the oriented contigs needed for triage.
     loci = oriented
     hits, calls = reproject.run(loci, windows, proteins, cfg, out, args.threads) if loci else ({},[])
     params["commands"].extend(calls)

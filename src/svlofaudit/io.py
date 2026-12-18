@@ -67,20 +67,35 @@ def write(path, rows, columns=()):
 
 
 def fasta(path):
+    """Keep line fragments only for the contig currently being read."""
     records = {}
     name = None
-    with path.open() as fp:
-        for s in fp:
+    parts = []
+    # Avoid allocating a full filesystem block per FASTA on shared storage.
+    with path.open(buffering=256 * 1024) as fp:
+        for lineno, s in enumerate(fp, 1):
             if s.startswith(">"):
-                name = s[1:].split()[0]
+                if name is not None:
+                    records[name] = "".join(parts)
+                    parts = []
+                header = s[1:].split(None, 1)
+                if not header:
+                    raise ValueError(f"{path}:{lineno}: missing contig name")
+                name = header[0]
                 if name in records:
                     raise ValueError(f"Duplicate contig {name}")
-                records[name] = []
-            elif s.strip():
-                records[name].append(s.strip().upper())
+            else:
+                s = s.strip()
+                if not s:
+                    continue
+                if name is None:
+                    raise ValueError(f"{path}:{lineno}: sequence before FASTA header")
+                parts.append(s.upper())
+    if name is not None:
+        records[name] = "".join(parts)
     if not records or not all(records.values()):
         raise ValueError(f"Missing sequence in {path}")
-    return {k: "".join(v) for k, v in records.items()}
+    return records
 
 
 _COMPLEMENT = str.maketrans("ACGTRYMKBDHVNacgtrymkbdhvn", "TGCAYRKMVHDBNtgcayrkmvhdbn")
@@ -94,12 +109,13 @@ def _flip(blocks, length):
     return [(length-b, length-a) for a, b in reversed(blocks)]
 
 
-def orient(locus, ref, win):
+def orient(locus, ref, win, *, reverse_cache=None):
     """Return transcript-oriented copies, keeping absolute query bounds genomic.
 
     Input windows have already been oriented to the *reference chromosome*.
     Only the reference gene strand determines whether a second flip is needed.
     The original ref_strand and anchor IDs are kept for provenance.
+    A run-local cache can share reverse contigs, never event-specific data.
     """
     loc, window = dict(locus), dict(win)
     if loc["ref_strand"] == "+":
@@ -122,7 +138,12 @@ def orient(locus, ref, win):
         window["seq"] = revcomp(window["seq"])
     if window.get("strand") in ("+", "-"):
         window["strand"] = "-" if window["strand"] == "+" else "+"
-    return loc, revcomp(ref), window
+    if reverse_cache is None:
+        return loc, revcomp(ref), window
+    chrom = loc["ref_contig"]
+    if chrom not in reverse_cache or reverse_cache[chrom][0] is not ref:
+        reverse_cache[chrom] = (ref, revcomp(ref))
+    return loc, reverse_cache[chrom][1], window
 
 
 def _partial(attrs):
