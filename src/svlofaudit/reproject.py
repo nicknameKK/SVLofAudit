@@ -134,8 +134,10 @@ def _report(locus, win, hits, threshold):
         yield row
 
 
-def run(loci: list[dict], windows: dict, proteins: dict[str, str], cfg: dict, out: Path, threads: int):
+def run(loci: list[dict], windows: dict, proteins: dict[str, str], cfg: dict, out: Path, threads: int,
+        *, run_aligner=None):
     """Project each protein against its own oriented target window without pooling loci."""
+    run_aligner = _run if run_aligner is None else run_aligner
     opts = cfg["miniprot"]
     directory = out / "projections"
     directory.mkdir(parents=True, exist_ok=True)
@@ -159,7 +161,7 @@ def run(loci: list[dict], windows: dict, proteins: dict[str, str], cfg: dict, ou
         raw = directory / (wid+".gff3")
         genome.write_text(f">{wid}\n{win['seq']}\n")
         peptide.write_text(f">P{wid}\n{protein}\n")
-        cmd = _run(_argv(opts, per_job, genome, peptide), raw, directory / (wid+".stderr"))
+        cmd = run_aligner(_argv(opts, per_job, genome, peptide), raw, directory / (wid+".stderr"))
         hits = _parse(raw, wid, len(protein), len(win["seq"]))
         for rank, hit in enumerate(hits, 1):
             hit["rank"] = rank

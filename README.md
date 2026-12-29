@@ -70,7 +70,8 @@ If `minimap2` and `miniprot` are already installed, run `python -m pip install .
 <summary><strong>Technical notes: binary lookup, stage commands & why <code>-p 0.30 --outs 0.30</code> is explicit</strong></summary>
 
 - **Binary lookup order:** explicit CLI option → `SVLOFAUDIT_MINIMAP2` / `SVLOFAUDIT_MINIPROT` → `PATH`. An invalid explicit path fails immediately without falling back. `svlofaudit doctor` checks for `miniprot 0.18-r281`.
-- **Stage commands:** `svlofaudit run` (and `triage`) executes all four stages end-to-end; use `extract-windows`, `reproject`, or `audit-splice` to stop after an intermediate stage. Always supply a fresh output directory.
+- **Stage commands.** Use `svlofaudit run` or `triage` for a full audit. Use `extract-windows`, `reproject`, or `audit-splice` to stop after an intermediate stage.
+- **Resume an interrupted run.** Include `--resume` on the first invocation. If interrupted, repeat the same command with the same `--out`. Completed minimap2 and miniprot alignments are cached in `.<output-name>.alignments` next to the output. The CLI verifies their command, inputs and checksums before reuse. It rebuilds the reports and publishes the output directory on completion. Keep the checkpoint directory until the audit is complete.
 - **Why `-p 0.30 -N 10 --outn 10 --outs 0.30 --outc 0`?** In [miniprot v0.18](https://github.com/lh3/miniprot/blob/v0.18/main.c), `-p` (runtime default `0.70`) and `--outs` (`0.99`) filter secondary alignments at two separate steps. Lowering both to `0.30` retains damaged fragments alongside intact local copies for downstream inspection—it does not relax intact-ORF criteria.
 - **Order invariance:** Passing `--no-hash-name` to `minimap2` with deterministic key-derived sequence IDs eliminates sensitivity to input row ordering.
 - **Memory note:** The CLI loads the supplied reference and query FASTAs into memory. Avoid pre-trimming the query assembly into isolated sub-windows, which can mask competing genome-wide anchors.
@@ -112,12 +113,13 @@ svlofaudit score --demo --truth examples/demo_synthetic/expected_rna.tsv \
 
 ## Reading Your Results
 
-Start with **`predictions/audit.tsv`** (or open **`REVIEW.html`** from the demos). Every call links directly to per-stage evidence tables under `evidence/`:
+Start with **`predictions/audit.tsv`** (or open **`REVIEW.html`** from the demos). The evidence tables under `evidence/` contain the records behind each call.
 
 | Question | Fields & evidence files |
 | :--- | :--- |
 | **Why did a locus get this call?** | `label`, `mechanism_tag`, `reason_code`, `evidence_status`, `allele_status`, `evidence/decisions.tsv` |
 | **Is the syntenic locus uniquely anchored?** | `locus_gap_bp` (projected gene body plus ±2 kb around breakpoints) vs. descriptive `window_gap_bp`, `evidence/windows.tsv`, `evidence/edge_retry.tsv` |
+| **Which flanks competed?** | `evidence/anchor_ambiguity.tsv` lists the emitted hits for each side's final evaluated anchor in ambiguous windows. It reports the score drop from each side’s top hit, chain scores, and whether the two top hits share a contig, strand and valid order. A dot indicates an unassessable pair. |
 | **Is the translated coding sequence intact?** | `ref_protein_coverage`, `query_protein_coverage` (checked bidirectionally so large in-frame insertions cannot pass unnoticed), `protein_identity`, `evidence/cds_blocks.tsv`, `evidence/orf.tsv`, `evidence/copies.tsv` |
 | **Do splice junctions support the model?** | `splice_flag`, `isoform_conflict_flag` (non-blocking annotation for competing isoforms), `evidence/splice.tsv`, `evidence/intron_gain.tsv`, `evidence/rna_support.tsv` |
 

@@ -4,6 +4,12 @@ Versions are listed from newest to oldest. Benchmark counts below identify the v
 
 ## Unreleased
 
+### 2026-12-30
+
+- Add `--resume` to retain completed minimap2 and miniprot alignments across interrupted runs. Retry with the same output path. The command, executable, FASTA inputs and alignment output checksums determine whether a result can be reused.
+- Export both final flanks for ambiguous anchor placements in `evidence/anchor_ambiguity.tsv`, including emitted ranks, score drops, chain scores, hit counts and agreement between the two top placements.
+- Replayed 11,597 sequence-only SV–gene–assembly records across 25 radish assemblies. The audit files from the manuscript runner were byte-identical to the frozen files. Four incomplete-reference records use a manuscript-runner-specific reason code. The previous and current public CLI outputs matched in those four batches. A separate 575-record interruption test reused 400 completed alignments and reproduced the frozen audit.
+
 ### 2026-12-18
 
 - Reuse the reverse complement of each reference contig within a run. Each event still gets its own oriented window, alleles and transcript coordinates.

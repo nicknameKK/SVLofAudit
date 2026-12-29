@@ -15,6 +15,8 @@ ANCHOR_FIELDS = KEYS + tuple((
     "chain_score chain_second_score chain_ratio status reason "
     "step_index offset_bp submitted attempted initial_reason final_step selected"
 ).split())
+AMBIGUITY_FIELDS = ("window_id", "window_reason", "top_pair_agrees", "score_drop",
+                    "emitted_hits", "configured_secondary_limit", "configured_competitor_ratio") + ANCHOR_FIELDS
 _COMPLEMENT = str.maketrans("ACGTRYMKBDHVNacgtrymkbdhvn", "TGCAYRKMVHDBNtgcayrkmvhdbn")
 
 
@@ -214,9 +216,33 @@ def _select(wid, plan, hits, queries, cfg):
     return window, records
 
 
+def _ambiguity(window, rows, mapping):
+    """Report both final flanks for ambiguous windows without changing their calls."""
+    if window["status"] != "AMBIGUOUS":
+        return
+    final = [row for row in rows if row["final_step"]]
+    best = {row["side"]: row for row in final if row["rank"] == 1}
+    counts = {side: sum(1 for row in final if row["side"] == side and row["rank"] > 0)
+              for side in ("left", "right")}
+    agrees = "."
+    if len(best) == 2:
+        left, right = best["left"], best["right"]
+        first, last = (left, right) if left["strand"] == "+" else (right, left)
+        agrees = int(left["query_contig"] == right["query_contig"] and left["strand"] == right["strand"]
+                      and first["query_end0"] < last["query_start0"])
+    for row in final:
+        side = row["side"]
+        yield dict(row, window_id=window["window_id"], window_reason=window["reason"],
+                   top_pair_agrees=agrees, emitted_hits=counts[side],
+                   score_drop=best[side]["score"] - row["score"] if row["rank"] else ".",
+                   configured_secondary_limit=mapping["max_secondary"],
+                   configured_competitor_ratio=mapping["competitor_score_ratio"])
+
+
 def run(loci: list[dict], refs: dict[str, str], queries: dict[str, str], query_path: Path,
-        cfg: dict, out: Path, threads: int):
+        cfg: dict, out: Path, threads: int, *, run_aligner=None):
     """Map all potential flanks once and apply a sequential per-side policy."""
+    run_aligner = _run if run_aligner is None else run_aligner
     opts, mm = cfg["windows"], cfg["minimap2"]
     offsets = _offsets(opts)
     span = opts["anchor_length_bp"]
@@ -246,17 +272,24 @@ def run(loci: list[dict], refs: dict[str, str], queries: dict[str, str], query_p
         raw = directory / "anchors.paf"
         argv = [mm.get("executable", "minimap2"), "-x", mm["preset"], "-c", "--secondary=yes", "--no-hash-name",
                 "-N", mm["max_secondary"], "-t", max(1, threads), query_path, sequences]
-        cmds.append(_run(argv, raw, directory / "anchors.stderr"))
+        cmds.append(run_aligner(argv, raw, directory / "anchors.stderr"))
         hits = _read_paf(raw, anchors, queries)
 
-    def records():
+    def records(ambiguity):
         with (directory / "windows.fa").open("w") as f:
             for key, (wid, plan) in plans.items():
                 window, rows = _select(wid, plan, hits, queries, cfg)
                 windows[key] = window
                 if window["status"] == "OK":
                     f.write(f">{wid}\n{window['seq']}\n")
+                ambiguity.writerows(_ambiguity(window, rows, mm))
                 yield from rows
 
-    _table(out / "evidence" / "anchors.tsv", ANCHOR_FIELDS, records())
+    evidence = out / "evidence"
+    evidence.mkdir(exist_ok=True, parents=True)
+    with (evidence / "anchor_ambiguity.tsv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=AMBIGUITY_FIELDS, delimiter="\t", lineterminator="\n",
+                                extrasaction="ignore", restval=".")
+        writer.writeheader()
+        _table(evidence / "anchors.tsv", ANCHOR_FIELDS, records(writer))
     return windows, cmds

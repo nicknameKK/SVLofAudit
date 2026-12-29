@@ -70,7 +70,8 @@ svlofaudit doctor
 <summary><strong>进阶说明：工具查找顺序、分阶段命令与为何显式传入 <code>-p 0.30 --outs 0.30</code></strong></summary>
 
 - **工具查找优先级：** CLI 显式参数 → 环境变量 `SVLOFAUDIT_MINIMAP2` / `SVLOFAUDIT_MINIPROT` → 系统 `PATH`。显式指定路径无效时直接报错而不静默回退；`svlofaudit doctor` 会校验 `miniprot 0.18-r281`。
-- **分步子命令：** `svlofaudit run`（及 `triage`）串行跑完四个阶段；也可以用 `extract-windows`、`reproject`、`audit-splice` 在中间阶段停止。每次运行请使用全新的输出目录。
+- **分步子命令。** 用 `svlofaudit run` 或 `triage` 完成整个审核。也可用 `extract-windows`、`reproject` 或 `audit-splice` 在中间阶段停止。
+- **断点续跑。** 第一次运行时添加 `--resume`。中断后用原命令和同一 `--out` 重试。已完成的 minimap2 和 miniprot 比对保存在输出目录同级的 `.<输出目录名>.alignments`，命令、输入和校验值匹配时才复用。程序重新生成报告，全部完成后再发布输出目录。请保留检查点目录至审核结束。
 - **为什么显式传入 `-p 0.30 -N 10 --outn 10 --outs 0.30 --outc 0`？** 在 [miniprot v0.18 源码](https://github.com/lh3/miniprot/blob/v0.18/main.c)中，`-p`（运行时默认 `0.70`）和 `--outs`（默认 `0.99`）会分两步过滤次级比对，任一过高都可能滤掉与完整拷贝共存的低分破损片段。两者设为 `0.30` 仅用于保留候选投影供下游核验，不会降低完整编码模型的判定标准。
 - **输入顺序无关性：** 通过 `minimap2 --no-hash-name` 与基于事件主键生成的确定性序列 ID，消除结果对输入行顺序的敏感性。
 - **内存提示：** 公开 CLI 会将参考与目标 FASTA 载入内存；请勿将目标基因组预先裁成孤立小片段，否则可能漏掉全基因组范围的旁系竞争锚点。
@@ -118,6 +119,7 @@ svlofaudit score --demo --truth examples/demo_synthetic/expected_rna.tsv \
 | :--- | :--- |
 | **为什么给出这个判定？** | `label`、`mechanism_tag`、`reason_code`、`evidence_status`、`allele_status`、`evidence/decisions.tsv` |
 | **原位定位是否唯一、有无缺口？** | `locus_gap_bp`（投影基因本体及断点两侧 ±2 kb 核心区）与信息列 `window_gap_bp`、`evidence/windows.tsv`、`evidence/edge_retry.tsv` |
+| **哪些侧翼命中存在竞争？** | `evidence/anchor_ambiguity.tsv` 列出歧义窗口左右两侧最终保留的锚点及其命中，包括各命中与同侧首位的得分差、比对链得分，以及两侧首位是否位于同一条序列、链向与排列顺序是否相符。无法比较时用点号表示。 |
 | **翻译出的蛋白是否真的完整？** | `ref_protein_coverage` 与 `query_protein_coverage`（双向覆盖度校验，避免大段框内插入漏检）、`protein_identity`、`evidence/cds_blocks.tsv`、`evidence/orf.tsv`、`evidence/copies.tsv` |
 | **剪接位点与 RNA 支不支持？** | `splice_flag`、`isoform_conflict_flag`（存在竞争异构体时的非阻断提示）、`evidence/splice.tsv`、`evidence/intron_gain.tsv`、`evidence/rna_support.tsv` |
 

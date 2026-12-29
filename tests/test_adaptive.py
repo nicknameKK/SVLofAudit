@@ -46,6 +46,8 @@ class AdaptiveAnchors(unittest.TestCase):
             with (out/"evidence"/"anchors.tsv").open() as stream:
                 self.rows = list(csv.DictReader(stream, delimiter="\t"))
             self.assertTrue(all(r["anchor_id"].startswith(self.wid) for r in self.rows))
+            with (out/"evidence"/"anchor_ambiguity.tsv").open() as stream:
+                self.ambiguity = list(csv.DictReader(stream, delimiter="\t"))
             self.by_name = {r["anchor_id"][len(self.wid):]: r
                             for r in self.rows if r["rank"] in ("0", "1")}
             self.submitted = (out/"projections"/"anchors.fa").read_text()
@@ -60,6 +62,7 @@ class AdaptiveAnchors(unittest.TestCase):
         self.assertEqual(self.by_name["L2"]["attempted"], "0")
         self.assertEqual(sum(int(r["selected"]) for r in self.rows), 2)
         self.assertEqual(sum(int(r["attempted"]) for r in self.rows), 2)
+        self.assertEqual(self.ambiguity, [])
 
     def test_weak_side_keeps_other_anchor_and_records_initial_failure(self):
         win = self.simulate(self.hit("L", 33000, matches=1799), self.hit("R", 46000),
@@ -96,6 +99,12 @@ class AdaptiveAnchors(unittest.TestCase):
                     self.assertEqual(self.by_name[name]["final_step"], "1")
                     self.assertEqual(self.by_name[following]["attempted"], "0")
                     self.assertEqual(self.exported, "")
+                    self.assertTrue(all(r["window_reason"] == cause for r in self.ambiguity))
+                    left = [r for r in self.ambiguity if r["side"] == "left"]
+                    self.assertEqual(len(left), len(hits))
+                    self.assertEqual(left[0]["score_drop"], "0")
+                    self.assertEqual(left[0]["emitted_hits"], str(len(hits)))
+                    self.assertEqual(self.ambiguity[0]["top_pair_agrees"], "1")
 
     def test_sv_endpoints_extend_beyond_coding_span(self):
         self.locus.update(ref_start0=31000, ref_end0=62000, ref_strand="-")
